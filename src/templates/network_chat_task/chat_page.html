@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Учебный чат{% endblock title %}
+
+{% block content %}
+  <main class="chat-page">
+    <section class="chat-page__container">
+      <h1 class="chat-page__title">Учебный чат</h1>
+
+      <form class="chat-form" method="post">
+        {% csrf_token %}
+        <div class="chat-form__group">
+          <label class="chat-form__label" for="{{ form.author.id_for_label }}">Имя</label>
+          {{ form.author }}
+        </div>
+        <div class="chat-form__group">
+          <label class="chat-form__label" for="{{ form.text.id_for_label }}">Сообщение</label>
+          {{ form.text }}
+        </div>
+        <button class="chat-form__button" type="submit">Отправить</button>
+      </form>
+
+      <div class="chat-messages">
+        {% for message in messages %}
+          <article class="chat-message">
+            <header class="chat-message__header">
+              <span class="chat-message__author">{{ message.author }}</span>
+              <time class="chat-message__time">{{ message.created_at|date:"d.m.Y H:i" }}</time>
+            </header>
+            <p class="chat-message__text">{{ message.text }}</p>
+          </article>
+        {% empty %}
+          <p class="chat-messages__empty">Сообщений пока нет. Будьте первым.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+{% endblock content %}

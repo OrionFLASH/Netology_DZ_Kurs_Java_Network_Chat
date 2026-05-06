@@ -1,0 +1,11 @@
+{
+  "django": {
+    "secret_key": "replace-me-with-your-secret-key",
+    "debug": true,
+    "allowed_hosts": ["127.0.0.1", "localhost"]
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8000
+  }
+}
