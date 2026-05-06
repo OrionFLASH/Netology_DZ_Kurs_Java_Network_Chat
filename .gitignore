@@ -4,5 +4,6 @@ __pycache__/
 *.sqlite3
 .env
 log/
+file.log
 .DS_Store
 *.tmp

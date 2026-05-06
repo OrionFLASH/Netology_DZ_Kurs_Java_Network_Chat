@@ -7,5 +7,9 @@
   "server": {
     "host": "127.0.0.1",
     "port": 8000
+  },
+  "network_chat": {
+    "host": "127.0.0.1",
+    "port": 5050
   }
 }
