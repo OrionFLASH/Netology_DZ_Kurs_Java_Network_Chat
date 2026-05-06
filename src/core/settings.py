@@ -1,6 +1,7 @@
 """Основные настройки Django-проекта для учебных заданий."""
 
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,17 @@ CONFIG: dict[str, Any] = load_config()
 SECRET_KEY: str = str(CONFIG["django"]["secret_key"])
 DEBUG: bool = bool(CONFIG["django"]["debug"])
 ALLOWED_HOSTS: list[str] = list(CONFIG["django"]["allowed_hosts"])
+LOG_DIR: Path = BASE_DIR / "log"
+LOG_DIR.mkdir(exist_ok=True)
+
+
+def build_log_path(level: str, topic: str) -> str:
+    """Формирует имя лог-файла по проектному соглашению.
+
+    Формат имени: `Уровень_тема_ГГГГММДД_ЧЧ.log`.
+    """
+    timestamp: str = datetime.now().strftime("%Y%m%d_%H")
+    return str(LOG_DIR / f"{level}_{topic}_{timestamp}.log")
 
 
 # Application definition
@@ -114,3 +126,39 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "src" / "static"]
 TEMPLATES[0]["DIRS"] = [BASE_DIR / "src" / "templates"]
+
+LOGGING: dict[str, Any] = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "default": {
+            "format": "%(asctime)s - [%(levelname)s] - %(message)s [class: %(name)s | def: %(funcName)s]"
+        }
+    },
+    "handlers": {
+        "debug_file": {
+            "class": "logging.FileHandler",
+            "filename": build_log_path("DEBUG", "network_chat"),
+            "formatter": "default",
+            "level": "DEBUG",
+        },
+        "info_file": {
+            "class": "logging.FileHandler",
+            "filename": build_log_path("INFO", "network_chat"),
+            "formatter": "default",
+            "level": "INFO",
+        },
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "default",
+            "level": "DEBUG",
+        },
+    },
+    "loggers": {
+        "tasks.network_chat_task": {
+            "handlers": ["debug_file", "info_file", "console"],
+            "level": "DEBUG",
+            "propagate": False,
+        }
+    },
+}
