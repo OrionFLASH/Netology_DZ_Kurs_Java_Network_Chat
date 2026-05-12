@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Учебный чат</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+  </head>
+  <body>
+    <main class="chat-page">
+      <section class="chat-page__container">
+        <h1 class="chat-page__title">Учебный чат</h1>
+
+        <form class="chat-form" th:action="@{/}" th:object="${form}" method="post">
+          <div class="chat-form__group">
+            <label class="chat-form__label" for="author">Имя</label>
+            <input class="chat-form__input" id="author" type="text" th:field="*{author}"
+                   placeholder="Введите имя"/>
+            <p th:if="${#fields.hasErrors('author')}" th:errors="*{author}" style="color:#b91c1c;font-size:14px;"></p>
+          </div>
+          <div class="chat-form__group">
+            <label class="chat-form__label" for="text">Сообщение</label>
+            <textarea class="chat-form__textarea" id="text" rows="4" th:field="*{text}"
+                      placeholder="Введите сообщение"></textarea>
+            <p th:if="${#fields.hasErrors('text')}" th:errors="*{text}" style="color:#b91c1c;font-size:14px;"></p>
+          </div>
+          <button class="chat-form__button" type="submit">Отправить</button>
+        </form>
+
+        <div class="chat-messages">
+          <th:block th:if="${#lists.isEmpty(messages)}">
+            <p class="chat-messages__empty">Сообщений пока нет. Будьте первым.</p>
+          </th:block>
+          <th:block th:unless="${#lists.isEmpty(messages)}">
+            <article class="chat-message" th:each="message : ${messages}">
+              <header class="chat-message__header">
+                <span class="chat-message__author" th:text="${message.author}">Автор</span>
+                <time class="chat-message__time"
+                      th:text="${#temporals.format(message.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2026 12:00</time>
+              </header>
+              <p class="chat-message__text" th:text="${message.text}">Текст</p>
+            </article>
+          </th:block>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
