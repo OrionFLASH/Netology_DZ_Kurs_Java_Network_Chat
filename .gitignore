@@ -7,3 +7,4 @@ log/
 file.log
 .DS_Store
 *.tmp
+.vscode/
