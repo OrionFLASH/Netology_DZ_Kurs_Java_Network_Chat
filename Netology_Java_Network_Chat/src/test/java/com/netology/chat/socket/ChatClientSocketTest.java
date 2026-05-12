@@ -97,10 +97,30 @@ class ChatClientSocketTest {
         Logger log = Logger.getLogger("tests.socket.client");
         log.setUseParentHandlers(false);
 
-        client.sendMessage("exit", log);
+        client.sendMessage("/exit", log);
 
         assertThat(client.isRunning()).isFalse();
         assertThat(fake.wasClosed()).isTrue();
+    }
+
+    @Test
+    void legacyExitCommandStopsClient() throws IOException {
+        FakeSocket fake = new FakeSocket();
+        fake.setConnected(true);
+        ChatClient client = new ChatClient("127.0.0.1", 5050, "Tester", fake);
+        client.running = true;
+        Logger log = Logger.getLogger("tests.socket.client.exit2");
+        log.setUseParentHandlers(false);
+        client.sendMessage("exit", log);
+        assertThat(client.isRunning()).isFalse();
+    }
+
+    @Test
+    void isExitCommandRecognizesSlashExitAndExit() {
+        assertThat(ChatClient.isExitCommand("/exit")).isTrue();
+        assertThat(ChatClient.isExitCommand("  /EXIT  ")).isTrue();
+        assertThat(ChatClient.isExitCommand("exit")).isTrue();
+        assertThat(ChatClient.isExitCommand("привет")).isFalse();
     }
 
     @Test

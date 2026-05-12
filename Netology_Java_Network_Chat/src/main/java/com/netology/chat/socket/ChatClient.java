@@ -6,11 +6,10 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
-import java.util.Scanner;
 import java.util.logging.Logger;
 
 /**
- * TCP-клиент: консольный ввод, поток приёма, выход по команде {@code exit}.
+ * TCP-клиент: консольный ввод, поток приёма, выход по команде {@code /exit} (допустим также {@code exit}).
  */
 public class ChatClient {
 
@@ -43,7 +42,7 @@ public class ChatClient {
         }
         running = true;
         logger.info("Клиент " + username + " подключен к " + host + ":" + port);
-        System.out.println("Подключено к серверу " + host + ":" + port + ". Для выхода введите exit");
+        System.out.println("Подключено к серверу " + host + ":" + port + ". Для выхода введите /exit");
 
         Thread receiver = new Thread(() -> receiveLoop(logger), "chat-receive");
         receiver.setDaemon(true);
@@ -77,7 +76,7 @@ public class ChatClient {
         if (message.isEmpty()) {
             return;
         }
-        if ("exit".equalsIgnoreCase(message)) {
+        if (isExitCommand(message)) {
             logger.info("Получена команда завершения от пользователя " + username);
             disconnect(logger);
             return;
@@ -87,6 +86,15 @@ public class ChatClient {
         out.write(payload.getBytes(StandardCharsets.UTF_8));
         out.flush();
         logger.info("Отправлено сообщение: " + payload);
+    }
+
+    /** Команда выхода по ТЗ: {@code /exit}; {@code exit} оставлен для удобства. */
+    static boolean isExitCommand(String strippedMessage) {
+        String m = strippedMessage.strip();
+        if (m.equalsIgnoreCase("/exit")) {
+            return true;
+        }
+        return m.equalsIgnoreCase("exit");
     }
 
     public void disconnect(Logger logger) {
